@@ -1,0 +1,16 @@
+## 🔧 Requirements
+
+### Software
+- Python 3.8+
+- Google Colab
+- GitHub
+
+### Libraries
+- pandas
+- numpy
+- matplotlib
+- prophet
+
+### Dataset
+- CSV file (Sample – Superstore)
+- Encoded in latin1

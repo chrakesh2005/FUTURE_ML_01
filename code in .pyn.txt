@@ -1,0 +1,75 @@
+# AI-Powered Sales Forecasting Dashboard
+# Author: Dhavan Boreddy
+
+from google.colab import files
+uploaded = files.upload()
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from prophet import Prophet
+
+df = pd.read_csv("Sample - Superstore.csv", encoding="latin1")
+df.head()
+df['Order Date'] = pd.to_datetime(df['Order Date'])
+monthly_sales = (
+    df.groupby(pd.Grouper(key='Order Date', freq='M'))['Sales']
+    .sum()
+    .reset_index()
+)
+
+monthly_sales.head()
+
+plt.figure(figsize=(10,5))
+plt.plot(monthly_sales['Order Date'], monthly_sales['Sales'])
+plt.title("Monthly Sales Trend")
+plt.xlabel("Date")
+plt.ylabel("Sales")
+plt.show()
+
+prophet_df = monthly_sales.rename(
+    columns={'Order Date': 'ds', 'Sales': 'y'}
+)
+
+model = Prophet(
+    yearly_seasonality=True,
+    weekly_seasonality=False,
+    daily_seasonality=False
+)
+
+model.fit(prophet_df)
+
+future = model.make_future_dataframe(periods=6, freq='M')
+forecast = model.predict(future)
+
+forecast[['ds', 'yhat']].tail(6)
+
+model.plot(forecast)
+plt.title("Sales Forecast using Prophet")
+plt.show()
+
+region_sales = df.groupby('Region')['Sales'].sum()
+
+plt.figure()
+region_sales.plot(kind='bar')
+plt.title("Total Sales by Region")
+plt.xlabel("Region")
+plt.ylabel("Sales")
+plt.show()
+
+category_sales = df.groupby('Category')['Sales'].sum()
+
+plt.figure()
+category_sales.plot(kind='bar')
+plt.title("Total Sales by Category")
+plt.xlabel("Category")
+plt.ylabel("Sales")
+plt.show()
+
+category_profit = df.groupby('Category')['Profit'].sum()
+
+plt.figure()
+plt.pie(category_profit, labels=category_profit.index, autopct='%1.1f%%')
+plt.title("Profit Distribution by Category")
+plt.show()
+
+print("Dashboard Graphs Generated Successfully!")
